@@ -1,0 +1,3 @@
+The completed video shows: "{caption}"
+
+Complete only the black invisible regions in the input warped video using the three subject reference images. Infer the missing product geometry, surface details, logos, textures, materials, and proportions without copying reference-image patches. Preserve all visible non-black pixels and the pure white background unchanged. Strictly follow the input video's camera trajectory, speed, framing, and novel viewpoints; do not rotate toward the reference-image viewpoints. Maintain seamless spatial completion and temporal consistency throughout the rotation.

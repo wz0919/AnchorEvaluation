@@ -1,0 +1,9 @@
+Python 3.10 (Linux x86_64)
+torch==2.9.1+cu128
+torchvision==0.24.1
+CUDA runtime 12.8
+flash-attn==2.8.3
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+
+Other Python dependencies: requirements.txt
+Run python -s on the existing lab environment to exclude its older user-site torch.

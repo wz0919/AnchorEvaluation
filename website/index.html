@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="utf-8">
+	<meta name="description" content="Beyond Copy-Paste: How Well Do Subject-Driven Video Models Understand Their Subjects?">
+	<meta name="keywords" content="video generation,subject-driven,evaluation,anchored evaluation,copy-paste">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Beyond Copy-Paste</title>
+
+	<link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="./static/css/bulma.min.css">
+	<link rel="stylesheet" href="./static/css/index.css">
+	<script defer src="./static/js/fontawesome.all.min.js"></script>
+
+	<style>
+		.table-wrap { overflow-x: auto; }
+		table.results { margin: 0 auto; border-collapse: collapse; font-size: 0.95rem; }
+		table.results th, table.results td { height: auto; padding: 6px 14px; text-align: center; border-bottom: 1px solid #e5e5e5; }
+		table.results thead th { border-bottom: 2px solid #999; font-weight: 600; }
+		table.results td.m { text-align: left; }
+		table.results.small { font-size: 0.9rem; margin-top: 1.5rem; }
+		.findings { max-width: 900px; margin: 2.5rem auto 2rem auto; text-align: left; }
+		.findings ol { margin-left: 1.2rem; }
+		.findings li { margin-bottom: 0.7rem; text-align: justify; }
+		.results-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; max-width: 1000px; margin: 0 auto; }
+		@media (max-width: 800px) { .results-figs { grid-template-columns: 1fr; } }
+		.fig { width: 100%; border-radius: 6px; display: block; margin: 0 auto; }
+		.caption { font-size: 0.85rem; color: #555; margin-top: 6px; }
+		.example { max-width: 1200px; margin: 0 auto 3.5rem auto; }
+		.example h4 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
+		.example-row { display: grid; gap: 20px; align-items: start; margin-bottom: 1rem; }
+		.dr-row { grid-template-columns: 1fr 1fr; }
+		.vc-row { grid-template-columns: 1fr 2fr; align-items: center; }
+		.refs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+		.refs img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; }
+		.example video { width: 100%; height: auto; border-radius: 6px; border: 1px solid #e0e0e0; }
+		.grid-img { width: 100%; border-radius: 6px; border: 1px solid #e0e0e0; }
+		.intro { max-width: 900px; margin: 0 auto 2.5rem auto; text-align: justify; }
+		.api-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 20px; max-width: 1400px; margin: 0 auto; }
+		.api-item h4 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.5rem; }
+		.api-refs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 75%; margin: 0 auto; }
+		.api-refs img { width: 100%; border: 1px solid #e0e0e0; border-radius: 6px; background: #fff; }
+		.api-prompt { font-size: 0.85rem; color: #444; text-align: left; margin: 0.6rem 0 0.8rem 0; }
+		.api-template { max-width: 900px; margin: 0 auto 2rem auto; text-align: left; font-size: 0.9rem; }
+		.api-template summary { cursor: pointer; font-weight: 600; }
+		.api-template pre { white-space: pre-wrap; background: #f5f5f5; padding: 0.8rem; border-radius: 4px; font-size: 0.85rem; margin-top: 0.5rem; }
+		@media (max-width: 800px) { .dr-row, .vc-row, .api-grid { grid-template-columns: 1fr; } }
+	</style>
+</head>
+
+<body>
+	<section class="hero">
+		<div class="hero-body">
+			<div class="container is-max-desktop">
+				<div class="columns is-centered">
+					<div class="column has-text-centered">
+						<h1 class="title is-1 publication-title">
+							<b>Beyond Copy-Paste</b>: How Well Do Subject-Driven<br>
+							Video Models Understand Their Subjects?
+						</h1>
+						<div class="is-size-5 publication-authors">
+							<span class="author-block"><a href="https://zunwang1.github.io/">Zun Wang</a><sup>1</sup></span>
+							<span class="author-block" style="padding-left:16px"><a href="https://scholar.google.com/citations?user=zNdFDgoAAAAJ">Kenan Deng</a><sup>2</sup></span>
+							<span class="author-block" style="padding-left:16px">Daniel Blackburn<sup>2</sup></span>
+							<span class="author-block" style="padding-left:16px">Linlin Lu<sup>2</sup></span>
+							<br>
+							<span class="author-block"><a href="https://scholar.google.com/citations?user=MiN5SNQAAAAJ">Junbang Liang</a><sup>2</sup></span>
+							<span class="author-block" style="padding-left:16px"><a href="https://scholar.google.com/citations?user=PKUbHusAAAAJ">Yu Lou</a><sup>2</sup></span>
+							<span class="author-block" style="padding-left:16px"><a href="https://www.cs.unc.edu/~mbansal/">Mohit Bansal</a><sup>1</sup></span>
+							<span class="author-block" style="padding-left:16px"><a href="https://shanyang.me/">Shan Yang</a><sup>2</sup></span>
+						</div>
+						<div class="is-size-5 publication-authors">
+							<span class="author-block"><sup>1</sup>University of North Carolina at Chapel Hill</span>
+							<span class="author-block" style="padding-left:24px"><sup>2</sup>Amazon</span>
+						</div>
+						<div class="is-size-5" style="margin-top: 0.5rem;"><b>NeurIPS 2026</b></div>
+						<div class="column has-text-centered">
+							<div class="publication-links">
+								<span class="link-block">
+									<a href="https://arxiv.org/abs/2611.38456" class="external-link button is-normal is-rounded is-dark">
+										<span class="icon"><i class="fas fa-file-pdf"></i></span>
+										<span>Paper</span>
+									</a>
+								</span>
+								<span class="link-block">
+									<a href="https://github.com/wz0919/AnchorEvaluation" class="external-link button is-normal is-rounded is-dark">
+										<span class="icon"><i class="fab fa-github"></i></span>
+										<span>Code</span>
+									</a>
+								</span>
+								<span class="link-block">
+									<a href="https://huggingface.co/datasets/ZunWang/Anchored_Evaluation" class="external-link button is-normal is-rounded is-dark">
+										<span class="icon"><i class="fas fa-database"></i></span>
+										<span>Data</span>
+									</a>
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Abstract -->
+	<section class="section">
+		<div class="container is-max-desktop">
+			<div class="columns is-centered has-text-centered">
+				<div class="column is-four-fifths">
+					<h2 class="title is-3">Abstract</h2>
+					<div class="content has-text-justified">
+						<p>
+							Subject-driven video generation aims to produce videos that faithfully incorporate user-provided reference subjects.
+							Current evaluation relies on free generation followed by reference-similarity scoring, which rewards a fundamental shortcut: models can obtain high scores by reproducing visible cues from the references while avoiding transformations that would test whether the subject is truly preserved beyond the conditioning input.
+							We design <b>anchored evaluation</b>: controlled settings in which generation is anchored to held-out targets of the same subject rather than left unconstrained.
+							Each probe withholds target content from the model's conditioning, so success requires using the references to infer content not directly visible, rather than simply copy-pasting what was given.
+							We instantiate two probes.
+							(1) <i>Viewpoint control</i> specifies target geometry via depth-based warping, leaving occluded regions that the model must complete using subject appearance from the references.
+							(2) <i>Degradation&ndash;recovery</i> corrupts held-out videos showing the subject in real-world contexts that differ from the reference images, then recovers them conditioned on those references; recovery requires cross-context generalization of identity and inference of state dynamics.
+							Both probes require only lightweight modifications to the inference loop of flow-matching models, need no retraining, and generalize across architectures.
+							Evaluation across seven diverse, strong models reveals that rankings shift substantially: VACE-14B ranks first conventionally but Phantom-14B, ranked last, leads under anchored evaluation. Moreover, conventional scores strongly correlate with the improvement from providing ground-truth references (Pearson <i>r</i> = 0.91), suggesting they largely measure copying ability.
+							This interpretation is further supported by 2,000 human comparisons, which show that anchored scores align substantially better with human judgments than conventional scores.
+							Fine-grained analysis further reveals distinct failure modes: copy-paste models drift at unseen viewpoints, and no model adaptively balances copying and generalization.
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Method -->
+	<section class="section">
+		<div class="container is-max-desktop">
+			<div class="columns is-centered has-text-centered">
+				<div class="column is-four-fifths">
+					<h2 class="title is-3" id="method">Anchored Evaluation</h2>
+					<img src="./assets/method.png" alt="Conventional vs anchored evaluation" class="fig">
+					<p class="caption" style="text-align: justify;">
+						(a) Conventional evaluation scores free generations by similarity to the references, so a model can copy-paste reference content, even producing implausible results such as an unnaturally placed lid, and still score high.
+						(b) Anchored evaluation controls generation with two probes and compares the output with a held-out ground truth, so copy-pasting no longer helps.
+						<b>Viewpoint control</b> specifies the target geometry by depth-based warping; the model must complete the occluded regions using the subject's appearance in the references.
+						<b>Degradation&ndash;recovery</b> noises a held-out real-world video of the subject; the model must recover it from references taken in a different context.
+						Both probes only change the sampling loop of a flow-matching model and need no retraining.
+					</p>
+					<br>
+					<img src="./assets/examples.png" alt="Benchmark examples" class="fig">
+					<p class="caption" style="text-align: justify;">
+						Example samples. <b>Left:</b> viewpoint control (VC100, 100 OmniObject3D objects): subject images from held-out views and the ground-truth trajectory.
+						<b>Right:</b> degradation&ndash;recovery (DR100, 100 real product videos): product images and ground-truth frames with real-world state changes.
+					</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Results -->
+	<section class="section">
+		<div class="container is-max-desktop">
+			<div class="columns is-centered has-text-centered">
+				<div class="column is-four-fifths">
+					<h2 class="title is-3" id="results">Main Results</h2>
+					<div class="table-wrap">
+						<table class="results">
+							<thead>
+								<tr><th rowspan="2">Model</th><th rowspan="2">Conventional<br>free gen.</th><th colspan="2">Degradation&ndash;Recovery</th><th colspan="2">Viewpoint Control</th></tr>
+								<tr><th>canonical</th><th>oracle</th><th>canonical</th><th>oracle</th></tr>
+							</thead>
+							<tbody>
+								<tr><td class="m">Phantom-1.3B</td><td>0.685</td><td>0.764</td><td>0.879</td><td>0.846</td><td>0.860</td></tr>
+								<tr><td class="m">Phantom-14B</td><td>0.633</td><td><b>0.784</b></td><td>0.881</td><td><b>0.849</b></td><td>0.858</td></tr>
+								<tr><td class="m">VACE-1.3B</td><td>0.666</td><td>0.720</td><td>0.812</td><td>0.821</td><td>0.858</td></tr>
+								<tr><td class="m">VACE-14B</td><td><b>0.739</b></td><td>0.762</td><td><b>0.920</b></td><td>0.816</td><td><b>0.865</b></td></tr>
+								<tr><td class="m">SkyReels-A2-14B</td><td>0.728</td><td>0.722</td><td>0.867</td><td>0.819</td><td>0.846</td></tr>
+								<tr><td class="m">Kaleido-14B</td><td>0.694</td><td>0.739</td><td>0.827</td><td>0.805</td><td>0.849</td></tr>
+								<tr><td class="m">MAGREF-14B</td><td>0.644</td><td>0.745</td><td>0.862</td><td>0.806</td><td>0.813</td></tr>
+							</tbody>
+						</table>
+					</div>
+					<p class="caption" style="text-align: justify;">
+						Scores are (DINO + GME) / 2. <i>Canonical</i>: references differ from the target. <i>Oracle</i>: references are taken from the ground truth. Best in bold. Per-metric results (DINO, GME, PSNR) are in the paper.
+					</p>
+
+					<div class="findings">
+						<h3 class="title is-4">Key findings</h3>
+						<ol>
+							<li><b>Rankings shift under anchored evaluation.</b> VACE-14B ranks first conventionally (0.739) and Phantom-14B last (0.633), yet Phantom-14B is the best model under canonical references in both probes. Conventional scores can't tell how well a model understands its subject.</li>
+							<li><b>Conventional scores measure copying.</b> We define the copying gain as oracle minus canonical score. Conventional scores strongly correlate with it (Pearson <i>r</i> = 0.91, Spearman &rho; = 0.96), so reference-similarity evaluation rewards the ability to reuse references rather than to generalize from them.</li>
+							<li><b>Anchored scores agree with humans.</b> In 2,000 pairwise human comparisons, anchored rankings correlate with human preferences (<i>r</i> = 0.77&ndash;0.82), while conventional rankings do not (<i>r</i> = &minus;0.12).</li>
+							<li><b>Copy-paste models drift at unseen viewpoints.</b> Even with oracle references, VACE-14B and SkyReels-A2 drop at intermediate frames and recover only near the reference viewpoint. Phantom models stay more consistent and keep improving as references are added; several other models plateau or decline.</li>
+							<li><b>No model knows when to copy.</b> Phantom, trained with references from other videos of the same subject, generalizes but underperforms under oracle references. Models trained with references cut from the target clip copy well but fail to generalize. None adapts to the references it is given.</li>
+						</ol>
+					</div>
+
+					<div class="results-figs">
+						<div>
+							<img src="./assets/correlation.png" alt="Conventional score vs copying gain" class="fig">
+							<p class="caption">Conventional free-generation score vs. copying gain across seven models.</p>
+						</div>
+						<div>
+							<table class="results small">
+								<thead><tr><th>Setting</th><th>Pearson <i>r</i></th><th>Spearman &rho;</th></tr></thead>
+								<tbody>
+									<tr><td class="m">Conventional free gen.</td><td>&minus;0.12</td><td>0.14</td></tr>
+									<tr><td class="m">VC canonical</td><td>0.77</td><td>0.82</td></tr>
+									<tr><td class="m">VC oracle</td><td>0.82</td><td>0.87</td></tr>
+									<tr><td class="m">DR canonical</td><td>0.79</td><td>0.91</td></tr>
+									<tr><td class="m">DR oracle</td><td>0.81</td><td>0.85</td></tr>
+								</tbody>
+							</table>
+							<p class="caption">Correlation between automatic rankings and human preferences (2,000 comparisons).</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Degradation recovery -->
+	<section class="section">
+		<div class="container is-max-desktop" style="max-width: 2500px !important;">
+			<div class="columns is-centered has-text-centered">
+				<div class="column is-four-fifths">
+					<h2 class="title is-3" id="dr">Degradation&ndash;Recovery</h2>
+					<p class="intro">
+						Each target video is noised and then recovered by the model, conditioned on three product images. The held-out video shows the product in a different context from the references (hands, motion, opened states), so a model that only copies the references can't recover it.
+					</p>
+
+					<div class="example">
+						<h4>Action camera</h4>
+						<div class="example-row dr-row">
+							<div><div class="refs"><img src="./assets/dr/ex1_ref0.jpg"><img src="./assets/dr/ex1_ref1.jpg"><img src="./assets/dr/ex1_ref2.jpg"></div><div class="caption">Reference images</div></div>
+							<div><video controls muted autoplay loop playsinline><source src="./assets/dr/ex1_gt.mp4" type="video/mp4"></video><div class="caption">Held-out target video</div></div>
+						</div>
+						<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/dr/ex1_models.mp4" type="video/mp4"></video>
+						<div class="caption">Recovered videos from seven models with canonical references</div>
+					</div>
+
+					<div class="example">
+						<h4>LED tube light</h4>
+						<div class="example-row dr-row">
+							<div><div class="refs"><img src="./assets/dr/ex2_ref0.jpg"><img src="./assets/dr/ex2_ref1.jpg"><img src="./assets/dr/ex2_ref2.jpg"></div><div class="caption">Reference images</div></div>
+							<div><video controls muted autoplay loop playsinline><source src="./assets/dr/ex2_gt.mp4" type="video/mp4"></video><div class="caption">Held-out target video</div></div>
+						</div>
+						<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/dr/ex2_models.mp4" type="video/mp4"></video>
+						<div class="caption">Recovered videos from seven models with canonical references</div>
+					</div>
+
+					<div class="example">
+						<h4>Children's backpack</h4>
+						<div class="example-row dr-row">
+							<div><div class="refs"><img src="./assets/dr/ex3_ref0.jpg"><img src="./assets/dr/ex3_ref1.jpg"><img src="./assets/dr/ex3_ref2.jpg"></div><div class="caption">Reference images</div></div>
+							<div><video controls muted autoplay loop playsinline><source src="./assets/dr/ex3_gt.mp4" type="video/mp4"></video><div class="caption">Held-out target video</div></div>
+						</div>
+						<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/dr/ex3_models.mp4" type="video/mp4"></video>
+						<div class="caption">Recovered videos from seven models with canonical references</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Viewpoint control -->
+	<section class="section">
+		<div class="container is-max-desktop" style="max-width: 2500px !important;">
+			<div class="columns is-centered has-text-centered">
+				<div class="column is-four-fifths">
+					<h2 class="title is-3" id="vc">Viewpoint Control</h2>
+					<p class="intro">
+						The source view is warped to a new camera path using depth. Regions not visible in the source view stay black, and the model must fill them in from the references. The references are taken from viewpoints far from the target view, so copying them doesn't help.
+					</p>
+
+					<div class="example">
+						<h4>Peach-shaped bowl</h4>
+						<div class="example-row vc-row">
+							<div><div class="refs"><img src="./assets/vc/ex1_main_near_0.png"><img src="./assets/vc/ex1_main_near_1.png"><img src="./assets/vc/ex1_main_far.png"></div><div class="caption">Reference images</div></div>
+							<div><video controls muted autoplay loop playsinline><source src="./assets/vc/ex1_warp_gt.mp4" type="video/mp4"></video><div class="caption">Warped input (left) and ground truth (right)</div></div>
+						</div>
+						<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/vc/ex1_models.mp4" type="video/mp4"></video>
+						<div class="caption">Generated videos from seven models with canonical references</div>
+					</div>
+
+					<div class="example">
+						<h4>Toy helicopter</h4>
+						<div class="example-row vc-row">
+							<div><div class="refs"><img src="./assets/vc/ex2_main_near_0.png"><img src="./assets/vc/ex2_main_near_1.png"><img src="./assets/vc/ex2_main_far.png"></div><div class="caption">Reference images</div></div>
+							<div><video controls muted autoplay loop playsinline><source src="./assets/vc/ex2_warp_gt.mp4" type="video/mp4"></video><div class="caption">Warped input (left) and ground truth (right)</div></div>
+						</div>
+						<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/vc/ex2_models.mp4" type="video/mp4"></video>
+						<div class="caption">Generated videos from seven models with canonical references</div>
+					</div>
+
+					<div class="example">
+						<h4>Wrapped candy</h4>
+						<div class="example-row vc-row">
+							<div><div class="refs"><img src="./assets/vc/ex3_main_near_0.png"><img src="./assets/vc/ex3_main_near_1.png"><img src="./assets/vc/ex3_main_far.png"></div><div class="caption">Reference images</div></div>
+							<div><video controls muted autoplay loop playsinline><source src="./assets/vc/ex3_warp_gt.mp4" type="video/mp4"></video><div class="caption">Warped input (left) and ground truth (right)</div></div>
+						</div>
+						<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/vc/ex3_models.mp4" type="video/mp4"></video>
+						<div class="caption">Generated videos from seven models with canonical references</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- API comparison -->
+	<section class="section">
+		<div class="container is-max-desktop" style="max-width: 2500px !important;">
+			<div class="columns is-centered has-text-centered">
+				<div class="column is-four-fifths">
+					<h2 class="title is-3" id="api">Closed-Source Models</h2>
+					<p class="intro">
+						Closed-source APIs don't expose the denoising loop, so we compare Seedance 2.0 and Kling O3 with VACE on 30 VC objects using an API-compatible approximation: every model receives the same inputs: the warped video, three reference images and a text prompt. Below are selected success cases where Seedance and Kling complete the hidden regions.
+					</p>
+					<details class="api-template"><summary>Prompt template (the caption replaces <code>{caption}</code>)</summary><pre>The completed video shows: &quot;{caption}&quot;
+
+Complete only the black invisible regions in the input warped video using the three subject reference images. Infer the missing product geometry, surface details, logos, textures, materials, and proportions without copying reference-image patches. Preserve all visible non-black pixels and the pure white background unchanged. Strictly follow the input video&#x27;s camera trajectory, speed, framing, and novel viewpoints; do not rotate toward the reference-image viewpoints. Maintain seamless spatial completion and temporal consistency throughout the rotation.</pre></details>
+					<div class="api-grid">
+						<div class="api-item">
+							<h4>Wiggle car</h4>
+							<div class="api-refs"><img src="./assets/api/ex1_ref0.png"><img src="./assets/api/ex1_ref1.png"><img src="./assets/api/ex1_ref2.png"></div>
+							<div class="caption">Input reference images</div>
+							<p class="api-prompt"><b>Caption:</b> A photorealistic wiggle car on a clean white background. The object slowly rotates, showing different angles. The final view shows a brown plastic kids&#x27; wiggle car with a curved seat, black handlebars, and four small wheels at the rear.</p>
+							<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/api/ex1.mp4" type="video/mp4"></video>
+							<div class="caption">Warped input video (top left), model outputs and ground truth</div>
+						</div>
+						<div class="api-item">
+							<h4>Toy drum</h4>
+							<div class="api-refs"><img src="./assets/api/ex2_ref0.png"><img src="./assets/api/ex2_ref1.png"><img src="./assets/api/ex2_ref2.png"></div>
+							<div class="caption">Input reference images</div>
+							<p class="api-prompt"><b>Caption:</b> A photorealistic toy drum on a clean white background. The object slowly rotates, showing different angles. The final view shows a short yellow tin toy drum with cartoon-piggy graphics on the lid and side band.</p>
+							<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/api/ex2.mp4" type="video/mp4"></video>
+							<div class="caption">Warped input video (top left), model outputs and ground truth</div>
+						</div>
+						<div class="api-item">
+							<h4>Zebra figurine</h4>
+							<div class="api-refs"><img src="./assets/api/ex3_ref0.png"><img src="./assets/api/ex3_ref1.png"><img src="./assets/api/ex3_ref2.png"></div>
+							<div class="caption">Input reference images</div>
+							<p class="api-prompt"><b>Caption:</b> A photorealistic zebra figurine on a clean white background. The object slowly rotates, showing different angles. The final view shows a small black-and-white striped cartoon zebra figurine standing upright with big round eyes.</p>
+							<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/api/ex3.mp4" type="video/mp4"></video>
+							<div class="caption">Warped input video (top left), model outputs and ground truth</div>
+						</div>
+						<div class="api-item">
+							<h4>Toy house</h4>
+							<div class="api-refs"><img src="./assets/api/ex4_ref0.png"><img src="./assets/api/ex4_ref1.png"><img src="./assets/api/ex4_ref2.png"></div>
+							<div class="caption">Input reference images</div>
+							<p class="api-prompt"><b>Caption:</b> A photorealistic miniature toy house on a clean white background. The object slowly rotates, showing different angles. The final view shows a small cardboard puzzle model of a Thai-style stilt house with a yellow tiered roof and a green palm tree on a yellow base.</p>
+							<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/api/ex4.mp4" type="video/mp4"></video>
+							<div class="caption">Warped input video (top left), model outputs and ground truth</div>
+						</div>
+						<div class="api-item">
+							<h4>Baby high chair</h4>
+							<div class="api-refs"><img src="./assets/api/ex5_ref0.png"><img src="./assets/api/ex5_ref1.png"><img src="./assets/api/ex5_ref2.png"></div>
+							<div class="caption">Input reference images</div>
+							<p class="api-prompt"><b>Caption:</b> A photorealistic baby high chair on a clean white background. The object slowly rotates, showing different angles. The final view shows a tall folded baby high chair with a patterned beige-and-black cushion and grey metal frame.</p>
+							<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/api/ex5.mp4" type="video/mp4"></video>
+							<div class="caption">Warped input video (top left), model outputs and ground truth</div>
+						</div>
+						<div class="api-item">
+							<h4>Beverage can</h4>
+							<div class="api-refs"><img src="./assets/api/ex6_ref0.png"><img src="./assets/api/ex6_ref1.png"><img src="./assets/api/ex6_ref2.png"></div>
+							<div class="caption">Input reference images</div>
+							<p class="api-prompt"><b>Caption:</b> A photorealistic soda can on a clean white background. The object slowly rotates, showing different angles. The final view shows a dark blue Pepsi soda can shown from the back with a barcode and product text.</p>
+							<video controls muted autoplay loop playsinline class="grid-img"><source src="./assets/api/ex6.mp4" type="video/mp4"></video>
+							<div class="caption">Warped input video (top left), model outputs and ground truth</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Citation -->
+	<section class="section">
+		<div class="container is-max-desktop">
+			<div class="columns is-centered">
+				<div class="column is-four-fifths">
+					<h2 class="title is-3">Citation</h2>
+					<div class="content has-text-justified">
+						<pre style="background: #f5f5f5; padding: 1rem; border-radius: 4px; overflow-x: auto;"><code>@inproceedings{
+wang2026beyond,
+title={Beyond Copy-Paste: How Well Do Subject-Driven Video Models Understand Their Subjects?},
+author={Zun Wang and Kenan Deng and Daniel Blackburn and Linlin Lu and Junbang Liang and Yu Lou and Mohit Bansal and Shan Yang},
+booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
+year={2026},
+url={https://arxiv.org/abs/2611.38456}
+}</code></pre>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+</body>
+</html>
